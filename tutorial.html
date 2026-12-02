@@ -1,0 +1,240 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Deep Agents 从基础到多智能体编排</title><style>
+:root{
+  --bg:#0b1020;--panel:#121a2f;--panel2:#17213b;--text:#e7edf8;--muted:#a7b2c8;
+  --accent:#7dd3fc;--accent2:#c4b5fd;--good:#86efac;--warn:#fde68a;--bad:#fca5a5;
+  --line:#263656;--code:#080d18;--shadow:0 12px 30px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#09101f,#0d1427 55%,#0b1020);color:var(--text);line-height:1.72}
+a{color:var(--accent)}
+.header{padding:64px 24px 34px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 80% 0%,rgba(125,211,252,.14),transparent 34%),radial-gradient(circle at 20% 20%,rgba(196,181,253,.12),transparent 30%)}
+.header-inner{max-width:1180px;margin:auto}
+.eyebrow{color:var(--accent);letter-spacing:.12em;text-transform:uppercase;font-size:13px;font-weight:800}
+h1{font-size:clamp(38px,6vw,72px);line-height:1.08;margin:.15em 0}
+.subtitle{font-size:20px;color:var(--muted);max-width:900px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.badge{padding:6px 10px;border-radius:999px;background:#16233e;border:1px solid #284066;color:#cbd7ea;font-size:13px}
+.layout{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:280px 1fr;gap:28px;padding:28px 22px 80px}
+nav{position:sticky;top:18px;height:calc(100vh - 36px);overflow:auto;background:rgba(18,26,47,.88);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+nav h3{margin:4px 8px 10px}
+nav a{display:block;padding:8px 10px;border-radius:9px;color:#cbd7ea;text-decoration:none;font-size:14px}
+nav a:hover{background:#1b2948;color:white}
+main{min-width:0}
+section{background:rgba(18,26,47,.83);border:1px solid var(--line);border-radius:20px;padding:30px;margin-bottom:24px;box-shadow:var(--shadow)}
+section h2{font-size:30px;margin-top:0;scroll-margin-top:24px}
+section h3{font-size:22px;margin-top:32px;color:#f4f7fb}
+p,li{color:#d8e1f0}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--panel2);border:1px solid #2b3d62;border-radius:15px;padding:18px}
+.card h3,.card h4{margin-top:0}
+.callout{border-left:4px solid var(--accent);background:#111b33;padding:14px 16px;margin:16px 0;border-radius:10px}
+.callout.warn{border-color:var(--warn)}.callout.good{border-color:var(--good)}.callout.bad{border-color:var(--bad)}
+.steps{counter-reset:item;padding-left:0;list-style:none}
+.steps>li{position:relative;padding:14px 14px 14px 54px;margin:10px 0;background:#141e36;border:1px solid #27395d;border-radius:12px}
+.steps>li:before{counter-increment:item;content:counter(item);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:#25476a;color:white;display:grid;place-items:center;font-weight:800}
+.code-card{border:1px solid #2a3a5b;border-radius:14px;overflow:hidden;margin:16px 0;background:var(--code)}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#10182a;border-bottom:1px solid #223150;color:#9fb1ce;font-size:13px}
+.copy-btn{border:1px solid #385173;background:#182945;color:#e6f2ff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.copy-btn:hover{background:#203858}
+pre{margin:0;padding:18px;overflow:auto;tab-size:2}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:13px}
+.inline-code{font-family:monospace;background:#0a1020;padding:2px 6px;border-radius:5px}
+.diagram{display:flex;align-items:center;gap:10px;overflow:auto;padding:18px;background:#0f1830;border:1px dashed #395174;border-radius:14px;margin:18px 0}
+.diagram-node{min-width:150px;text-align:center;padding:14px;border-radius:12px;background:#18294a;border:1px solid #3b557a}
+.diagram-node span{display:block;color:#aab9ce;font-size:12px;margin-top:5px}.arrow{font-size:24px;color:var(--accent)}
+.table-wrap{overflow:auto;border:1px solid #2b3d62;border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{padding:12px 14px;border-bottom:1px solid #263656;text-align:left;vertical-align:top}
+th{background:#14203a;color:white}
+.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.check input{margin-top:7px}
+.footer{max-width:1180px;margin:0 auto 60px;padding:0 24px;color:var(--muted)}
+.kbd{font-family:monospace;border:1px solid #425477;background:#10182b;border-bottom-width:3px;padding:1px 6px;border-radius:5px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav{position:relative;height:auto}.grid{grid-template-columns:1fr}.header{padding-top:42px}}
+@media print{nav,.copy-btn{display:none}.layout{display:block}body{background:white;color:#111}section{break-inside:avoid;background:white;box-shadow:none}}
+</style></head><body>
+    <header class="header"><div class="header-inner"><div class="eyebrow">Developer Training · Deep Agents</div>
+    <h1>Deep Agents 从基础到多智能体编排</h1><p class="subtitle">从一个最小 create_deep_agent 开始，逐层加入 tools、filesystem backend、skills、memory、subagents、planning、interrupt 与 checkpoint，最后构建 Release Readiness Agent Team。</p>
+    <div class="meta"><span class="badge">面向软件开发工程师</span><span class="badge">从零到综合项目</span><span class="badge">代码一键复制</span><span class="badge">核对日期 2026-09-20</span></div>
+    </div></header><div class="layout"><nav><h3>课程目录</h3><a href="#overview">1. Deep Agents 心智模型</a><a href="#install">2. 安装与第一个 Deep Agent</a><a href="#tools">3. 自定义工具：让 Agent 访问真实系统</a><a href="#filesystem">4. Backend 与虚拟文件系统</a><a href="#skills-memory">5. Skills 与 Memory：控制上下文增长</a><a href="#subagents">6. Subagents：把复杂任务隔离并行化</a><a href="#planning-hitl">7. Planning、持久化与 Human-in-the-loop</a><a href="#project">8. 综合项目：Release Readiness Agent Team</a><a href="#prod">9. 生产化思路</a><a href="#sources">官方资料与版本边界</a></nav><main><section id="overview"><h2>1. Deep Agents 心智模型</h2>
+<p>Deep Agents 是 LangChain 生态中的<strong>opinionated agent harness</strong>：在 LangChain <span class='inline-code'>create_agent</span> 与 LangGraph runtime 之上，预装长任务常用能力，如虚拟文件系统、上下文管理、subagents、memory、skills、human-in-the-loop 与持久化接口。</p>
+<div class="diagram" role="img" aria-label="architecture diagram"><div class="diagram-node"><b>create_deep_agent</b><span>装配入口</span></div><div class="arrow">→</div><div class="diagram-node"><b>LangChain agent</b><span>模型 + tools + middleware</span></div><div class="arrow">→</div><div class="diagram-node"><b>LangGraph</b><span>状态 / checkpoint / interrupt</span></div><div class="arrow">→</div><div class="diagram-node"><b>Backends</b><span>文件 / sandbox</span></div><div class="arrow">→</div><div class="diagram-node"><b>Subagents</b><span>隔离子任务</span></div></div>
+<div class="table-wrap"><table><thead><tr><th>能力</th><th>工程价值</th></tr></thead><tbody><tr><td>Tools / MCP</td><td>把 API、数据库、内部服务接入 Agent。</td></tr><tr><td>Virtual filesystem</td><td>让长任务把中间结果落到文件，降低上下文膨胀。</td></tr><tr><td>Subagents</td><td>把研究、测试、审查等重任务放在隔离上下文里执行。</td></tr><tr><td>Skills</td><td>按需加载领域流程，避免系统 prompt 过大。</td></tr><tr><td>Memory</td><td>通过 AGENTS.md 等持久上下文复用项目/用户规则。</td></tr><tr><td>Interrupts</td><td>在敏感工具执行前暂停，让人批准、修改或拒绝。</td></tr></tbody></table></div>
+</section><section id="install"><h2>2. 安装与第一个 Deep Agent</h2>
+<p>当前 Deep Agents 要求 Python 3.11+。推荐使用 uv 管理项目。</p>
+<div class="code-card"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-bash">uv init deepagents-lab
+cd deepagents-lab
+uv add deepagents
+uv add langchain-openai
+export OPENAI_API_KEY=&quot;your-key&quot;</code></pre></div>
+<p>最小代码：</p>
+<div class="code-card"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-python">from deepagents import create_deep_agent
+
+def get_weather(city: str) -&gt; str:
+    &quot;&quot;&quot;Return demo weather data.&quot;&quot;&quot;
+    return f&quot;Demo weather for {city}: sunny&quot;
+
+agent = create_deep_agent(
+    model=&quot;openai:gpt-5.5&quot;,
+    tools=[get_weather],
+    system_prompt=&quot;You are a concise developer assistant.&quot;,
+)
+
+result = agent.invoke({
+    &quot;messages&quot;: [
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is the weather in Shanghai?&quot;}
+    ]
+})
+print(result[&quot;messages&quot;][-1].content)</code></pre></div>
+<div class="callout warn"><strong>模型名</strong><div>模型标识随 provider 与时间变化。教程使用官方文档当前示例风格；生产代码建议从环境变量读取 MODEL，并在启动时做 provider/model smoke test。</div></div>
+</section><section id="tools"><h2>3. 自定义工具：让 Agent 访问真实系统</h2>
+<p>普通 Python 函数即可作为 tool。关键不是“让模型会调用”，而是把参数、返回值、错误和权限设计清楚。</p>
+<div class="code-card"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-python">from pathlib import Path
+
+ALLOWED_ROOT = Path(&quot;artifacts&quot;).resolve()
+
+def read_artifact(relative_path: str) -&gt; str:
+    &quot;&quot;&quot;Read a UTF-8 text artifact from the allowed artifacts directory.&quot;&quot;&quot;
+    target = (ALLOWED_ROOT / relative_path).resolve()
+    if ALLOWED_ROOT not in target.parents and target != ALLOWED_ROOT:
+        raise ValueError(&quot;path escapes allowed root&quot;)
+    return target.read_text(encoding=&quot;utf-8&quot;)[:20_000]</code></pre></div>
+<div class="callout good"><strong>工具设计原则</strong><div>工具层做真正的授权与输入校验；system prompt 只负责指导行为，不应被当作安全边界。</div></div>
+</section><section id="filesystem"><h2>4. Backend 与虚拟文件系统</h2>
+<p>Deep Agents 的 filesystem tools 可由不同 backend 承载。学习阶段可用 <span class='inline-code'>FilesystemBackend</span>；需要 shell 时要明确选择支持 execute 的 sandbox backend。官方也提供 LocalShellBackend，但它明确标注为<strong>无隔离的本机 shell</strong>，不能当安全沙箱。</p>
+<div class="code-card"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-python">from deepagents import create_deep_agent
+from deepagents.backends import FilesystemBackend
+
+backend = FilesystemBackend(root_dir=&quot;.&quot;, virtual_mode=True)
+
+agent = create_deep_agent(
+    model=&quot;openai:gpt-5.5&quot;,
+    backend=backend,
+    permissions=[
+        {&quot;operations&quot;: [&quot;read&quot;, &quot;write&quot;], &quot;paths&quot;: [&quot;/**/.env&quot;, &quot;/**/.env.*&quot;], &quot;mode&quot;: &quot;deny&quot;},
+        {&quot;operations&quot;: [&quot;write&quot;], &quot;paths&quot;: [&quot;/reports/**&quot;], &quot;mode&quot;: &quot;allow&quot;},
+        {&quot;operations&quot;: [&quot;write&quot;], &quot;paths&quot;: [&quot;/**&quot;], &quot;mode&quot;: &quot;deny&quot;},
+    ],
+)</code></pre></div>
+<p>内置文件工具当前包括 ls、read_file、write_file、edit_file、delete、glob、grep；支持 shell 的 sandbox backend 还会出现 execute。</p>
+</section><section id="skills-memory"><h2>5. Skills 与 Memory：控制上下文增长</h2>
+<p><strong>Skills</strong> 是按需加载的工作流；<strong>Memory</strong> 是启动时就加载的长期上下文。二者都可以用文件组织，但加载时机不同。</p>
+<div class="code-card"><div class="code-head"><span>markdown</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-markdown"># AGENTS.md
+# Project Memory
+- This is a Python service.
+- Tests use pytest.
+- Never edit generated migrations manually.
+- Release reports belong in /reports/.</code></pre></div>
+<div class="code-card"><div class="code-head"><span>markdown</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-markdown">---
+name: release-readiness
+description: Use before a release or production deployment.
+---
+
+# Release Readiness Skill
+1. Inspect changed files and dependency manifests.
+2. Delegate tests and security review when useful.
+3. Verify rollback notes exist.
+4. Write /reports/release-readiness.md.
+5. Never deploy automatically.</code></pre></div>
+<div class="code-card"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-python">agent = create_deep_agent(
+    model=MODEL,
+    backend=backend,
+    memory=[&quot;/AGENTS.md&quot;],
+    skills=[&quot;/skills/&quot;],
+)</code></pre></div>
+</section><section id="subagents"><h2>6. Subagents：把复杂任务隔离并行化</h2>
+<p>主 Agent 自带 <span class='inline-code'>task</span> 工具，可委派给默认 general-purpose subagent，也可以定义专门子 Agent。每次调用获得独立上下文，最后把一个结果交还主 Agent。</p>
+<div class="code-card"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-python">subagents = [
+    {
+        &quot;name&quot;: &quot;test-analyst&quot;,
+        &quot;description&quot;: &quot;Analyze test strategy, failing tests, and regression risk.&quot;,
+        &quot;model&quot;: MODEL,
+        &quot;system_prompt&quot;: &quot;Focus on test evidence. Do not edit production code.&quot;,
+        &quot;tools&quot;: [],
+    },
+    {
+        &quot;name&quot;: &quot;security-reviewer&quot;,
+        &quot;description&quot;: &quot;Review changes for security and secret-handling risks.&quot;,
+        &quot;model&quot;: MODEL,
+        &quot;system_prompt&quot;: &quot;Return concrete risks with file evidence.&quot;,
+        &quot;tools&quot;: [],
+    },
+]
+
+agent = create_deep_agent(
+    model=MODEL,
+    subagents=subagents,
+    system_prompt=&quot;Delegate focused review tasks when useful.&quot;,
+)</code></pre></div>
+<div class="callout good"><strong>为什么有效</strong><div>长任务最容易因为中间材料过多而塞爆主上下文。Subagent 把重型探索留在自己的窗口，只把最终结论交回主 Agent。</div></div>
+</section><section id="planning-hitl"><h2>7. Planning、持久化与 Human-in-the-loop</h2>
+<p>从 Deep Agents 0.7 起，todo planning 是 opt-in；需要时通过 LangChain 的 <span class='inline-code'>TodoListMiddleware</span> 添加。敏感工具可以通过 <span class='inline-code'>interrupt_on</span> 暂停。</p>
+<div class="code-card"><div class="code-head"><span>python</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-python">from langchain.agents.middleware import TodoListMiddleware
+from langgraph.checkpoint.memory import MemorySaver
+
+agent = create_deep_agent(
+    model=MODEL,
+    middleware=[TodoListMiddleware()],
+    interrupt_on={&quot;edit_file&quot;: True},
+    checkpointer=MemorySaver(),
+)
+
+config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;release-audit-001&quot;}}
+result = agent.invoke(
+    {&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Audit this release candidate.&quot;}]},
+    config=config,
+)</code></pre></div>
+<p>真实生产系统需要持久 checkpoint/store，并设计“谁能批准什么工具”的审批策略；不要把默认内存 checkpointer 当生产存储。</p>
+</section><section id="project"><h2>8. 综合项目：Release Readiness Agent Team</h2>
+<p>目标：主 Agent 作为编排者，结合 <strong>Memory + Skill + FilesystemBackend + Todo planning + 两个专业 Subagents + 写权限控制</strong>，生成上线前审计报告。</p>
+<div class="diagram" role="img" aria-label="architecture diagram"><div class="diagram-node"><b>Orchestrator</b><span>拆解任务</span></div><div class="arrow">→</div><div class="diagram-node"><b>test-analyst</b><span>测试风险</span></div><div class="arrow">→</div><div class="diagram-node"><b>security-reviewer</b><span>安全风险</span></div><div class="arrow">→</div><div class="diagram-node"><b>Skill + Memory</b><span>流程与规则</span></div><div class="arrow">→</div><div class="diagram-node"><b>reports/</b><span>最终报告</span></div></div>
+<h3>8.1 文件结构</h3>
+<div class="code-card"><div class="code-head"><span>text</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-text">final_project/
+├── pyproject.toml
+├── main.py
+├── AGENTS.md
+├── skills/
+│   └── release-readiness/SKILL.md
+└── reports/</code></pre></div>
+<h3>8.2 运行</h3>
+<div class="code-card"><div class="code-head"><span>bash</span><button class="copy-btn" type="button">复制代码</button></div><pre><code class="language-bash">cd final_project
+uv sync
+export OPENAI_API_KEY=&quot;...&quot;
+export MODEL=&quot;openai:gpt-5.5&quot;
+uv run python main.py &quot;Audit this repository for release readiness&quot;</code></pre></div>
+<h3>8.3 你应该观察什么</h3>
+<label class="check"><input type="checkbox" data-progress><span>主 Agent 会在长任务中使用 todo planning。</span></label>
+<label class="check"><input type="checkbox" data-progress><span>主 Agent 能把测试与安全审查委派给不同 subagent。</span></label>
+<label class="check"><input type="checkbox" data-progress><span>Memory 中的项目规则在整个任务期间持续生效。</span></label>
+<label class="check"><input type="checkbox" data-progress><span>Skill 只在需要发布审计时加载。</span></label>
+<label class="check"><input type="checkbox" data-progress><span>写入被限制在 reports/，敏感 .env 路径被拒绝。</span></label>
+</section><section id="prod"><h2>9. 生产化思路</h2>
+<div class="table-wrap"><table><thead><tr><th>领域</th><th>建议</th></tr></thead><tbody><tr><td>模型</td><td>从环境/配置注入；启动时检查 tool-calling 能力。</td></tr><tr><td>执行环境</td><td>需要 shell 时优先真正 sandbox；不要在多租户服务里用 unrestricted local shell。</td></tr><tr><td>权限</td><td>工具层与 filesystem permissions 双重限制；对敏感写操作加 interrupt。</td></tr><tr><td>状态</td><td>开发用 MemorySaver；生产换持久 checkpointer/store。</td></tr><tr><td>观测</td><td>接 LangSmith/Tracing，记录 tool calls、subagent delegation、latency、token 与错误。</td></tr><tr><td>评测</td><td>给综合项目做固定 release-candidate fixtures 和期望检查项，不只人工看回答。</td></tr></tbody></table></div>
+</section><section id="sources"><h2>官方资料与版本边界</h2>
+    <p>本教程资料核对日期：<strong>2026-09-20</strong>。核对当天 PyPI 新版为 0.7.15，官方文档明确说明 0.7 起 task planning 改为 opt-in，因此教程使用 TodoListMiddleware 显式开启。</p><ul><li><a href="https://docs.langchain.com/oss/python/deepagents/overview" target="_blank" rel="noreferrer">Deep Agents 官方 Overview</a></li><li><a href="https://github.com/langchain-ai/deepagents" target="_blank" rel="noreferrer">Deep Agents GitHub</a></li><li><a href="https://github.com/langchain-ai/deepagents/tree/main/examples" target="_blank" rel="noreferrer">Deep Agents examples</a></li><li><a href="https://pypi.org/project/deepagents/" target="_blank" rel="noreferrer">Deep Agents PyPI</a></li></ul>
+    <p class="muted">Agent 框架变化较快。实际落地时，先运行教程中的版本检查命令，再以官方文档和仓库当前 README 为准。</p></section></main></div>
+    <div class="footer">建议学习方式：先照做，再改造，再独立完成综合项目。HTML 中的勾选状态会保存在当前浏览器的 localStorage。</div>
+    <script>
+document.querySelectorAll('.copy-btn').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const code=btn.closest('.code-card').querySelector('code').innerText;
+    try{
+      await navigator.clipboard.writeText(code);
+      const old=btn.textContent; btn.textContent='已复制 ✓';
+      setTimeout(()=>btn.textContent=old,1400);
+    }catch(e){
+      const ta=document.createElement('textarea'); ta.value=code; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove(); btn.textContent='已复制 ✓';
+      setTimeout(()=>btn.textContent='复制代码',1400);
+    }
+  });
+});
+document.querySelectorAll('input[type=checkbox][data-progress]').forEach((cb,i)=>{
+  const key='training-progress-'+location.pathname+'-'+i;
+  cb.checked=localStorage.getItem(key)==='1';
+  cb.addEventListener('change',()=>localStorage.setItem(key,cb.checked?'1':'0'));
+});
+</script></body></html>
